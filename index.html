@@ -127,6 +127,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   </div>
 </div>
 
+<style>
+#reelOv{position:fixed;inset:0;z-index:35;background:#000}
+#reels{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;touch-action:pan-y;overscroll-behavior:contain}
+.rl{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;position:relative}
+.rl video{width:100%;height:100%;object-fit:cover;background:#000}
+@media(min-aspect-ratio:3/4){.rl video{width:auto;max-width:100%}}
+.rtop{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2;pointer-events:none}
+.rtop>*{pointer-events:auto}
+#rcnt{padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.5);font-weight:700;color:#fff}
+#rx{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:26px}
+#rsnd{white-space:nowrap;font-size:14px;position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:600;pointer-events:none;transition:opacity .4s}
+</style>
+<div id="reelOv" hidden role="dialog" aria-modal="true" aria-label="Our reels">
+  <div class="rtop"><span id="rcnt">1 / 10</span><button id="rx" type="button" aria-label="Close reels">×</button></div>
+  <div id="reels"></div>
+  <div id="rsnd">Swipe up for the next one · tap for sound</div>
+</div>
+
 <div class="ov" id="noteOv" hidden role="dialog" aria-modal="true" aria-labelledby="nt">
   <div class="nbox"><button class="x" id="nx" type="button" aria-label="Close">×</button><p class="nk" id="nk">Love note</p><h2 id="nt"></h2><p id="nb"></p></div>
 </div>
@@ -164,6 +182,8 @@ const NOTES=[
  'No matter where we are, you feel like home.'
 ];
 const FINAL_NOTE='You found every note. I love you, Ru. Here\'s to year two. — Samii';
+const REELS=Array.from({length:10},(_,i)=>'photos/r'+String(i+1).padStart(2,'0'));
+const SCR={x:-7.6,z:-6.2};
 const ENV=[[3.4,-8.6],[-7.2,-1.6],[20.3,2.5],[-20.4,-3],[2.5,-20.4],[-13,14.6]];
 const cover=s=>typeof s.m[0]==='string'?P(s.m[0]):s.m[0].p;
 const N=STOPS.length,R=15,ISL=23;
@@ -316,6 +336,23 @@ const Y2=new THREE.Vector3(-.6,0,1.6);
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.3),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));pl.position.set(0,2.45,.05);g.add(pl);
  scene.add(g);CIR.push({x:Y2.x,z:Y2.z,r:.9})}
 
+/* movie screen */
+const scrVid=document.createElement('video');scrVid.muted=true;scrVid.playsInline=true;scrVid.setAttribute('playsinline','');scrVid.preload='auto';
+let scrI=0;scrVid.src=REELS[0]+'.mp4';scrVid.addEventListener('ended',()=>{scrI=(scrI+1)%REELS.length;scrVid.src=REELS[scrI]+'.mp4';scrVid.play().catch(()=>{})});
+const scrMat=new THREE.MeshBasicMaterial({color:0x222222,toneMapped:false});
+texL.load(REELS[0]+'.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;if(!scrMat.userData.live){scrMat.map=t;scrMat.color.set(0xffffff);scrMat.needsUpdate=true}});
+scrVid.addEventListener('playing',()=>{if(scrMat.userData.live)return;const vt=new THREE.VideoTexture(scrVid);vt.colorSpace=THREE.SRGBColorSpace;scrMat.map=vt;scrMat.color.set(0xffffff);scrMat.userData.live=true;scrMat.needsUpdate=true});
+{const g=new THREE.Group();g.position.set(SCR.x,0,SCR.z);
+ for(const sx of[-1.05,1.05])g.add(box(.16,1.2,.16,0x2a1d24,sx,.6,0));
+ g.add(box(2.6,4.4,.18,0x1a1013,0,3.0,-.02));g.add(box(2.8,4.6,.1,0xc9a24a,0,3.0,-.1,mat(0xc9a24a,{metalness:.6,roughness:.35})));
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.25,4),scrMat);pl.position.set(0,3.0,.08);g.add(pl);
+ const lab=canvasTex(512,112,(x,w,h)=>{x.fillStyle='#4a0a19';x.beginPath();x.roundRect(4,4,w-8,h-8,24);x.fill();x.fillStyle='#fbe4e8';x.font='52px "DM Serif Display",Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Our Reels',w/2,h/2+3)});
+ const lb=new THREE.Mesh(new THREE.PlaneGeometry(2,.44),new THREE.MeshBasicMaterial({map:lab,toneMapped:false,transparent:true}));lb.position.set(0,.6,.12);g.add(lb);
+ const bl=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({toneMapped:false}),24);const m4=new THREE.Matrix4(),c=new THREE.Color();
+ for(let i=0;i<24;i++){const t=i/23,x=-1.4+t*2.8,y=5.45-Math.sin(t*Math.PI)*.35;m4.makeTranslation(x,y,.1);bl.setMatrixAt(i,m4);bl.setColorAt(i,c.set([0xffd27a,0xff8fab,0xfff4dc][i%3]).multiplyScalar(1.5))}
+ g.add(bl);const lt=new THREE.PointLight(0xffd9b0,10,7,2);lt.position.set(0,3,1.5);g.add(lt);
+ scene.add(g);CIR.push({x:SCR.x,z:SCR.z,r:1.5})}
+
 /* love note envelopes */
 const envs=[];
 {const flapT=canvasTex(128,96,(x,w,h)=>{x.fillStyle='#fbf3ea';x.fillRect(0,0,w,h);x.strokeStyle='#d8c7b8';x.lineWidth=4;x.beginPath();x.moveTo(0,0);x.lineTo(w/2,h*.62);x.lineTo(w,0);x.stroke();x.fillStyle='#a3122b';x.beginPath();x.arc(w/2,h*.62,11,0,Math.PI*2);x.fill()});
@@ -351,7 +388,7 @@ function popHearts(x,z){for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.
 /* pines */
 {const spots=[];const ok=(x,z,r)=>{const d=Math.hypot(x,z);if(Math.abs(d-R)<2.8||d>ISL-1.5)return false;
   if(x>CAB.x-4.5&&x<CAB.x+4.5&&z>CAB.z-4&&z<CAB.z+4)return false;if(Math.abs(x-3.4)<2.2&&z>-1&&z<14)return false;
-  if(Math.hypot(x-TREE.x,z-TREE.z)<4.6)return false;if(Math.hypot(x,z-18)<3)return false;if(z>4&&d>16)return false;
+  if(Math.hypot(x-TREE.x,z-TREE.z)<4.6)return false;if(Math.hypot(x-SCR.x,z-SCR.z)<4.2)return false;if(Math.hypot(x,z-18)<3)return false;if(z>4&&d>16)return false;
   for(const o of stopObjs)if(Math.hypot(x-o.fp.x,z-o.fp.z)<2.6)return false;for(const s of spots)if(Math.hypot(x-s[0],z-s[1])<1.9)return false;return true};
  for(let t=0;t<900&&spots.length<70;t++){const a=rnd()*Math.PI*2,d=rnd()<.8?18.2+rnd()*4:3+rnd()*9.5,x=Math.cos(a)*d,z=Math.sin(a)*d;if(ok(x,z))spots.push([x,z,.75+rnd()*.7])}
  const parts=[[new THREE.CylinderGeometry(.16,.22,.9,6),mat(0x4a2c22),.45],[new THREE.ConeGeometry(1.25,1.7,8),mat(0x1d4636),1.6],[new THREE.ConeGeometry(.95,1.5,8),mat(0x22533f),2.4],[new THREE.ConeGeometry(.62,1.2,8),mat(0x285d47),3.1],[new THREE.ConeGeometry(.34,.5,8),mat(0xf3f6fb),3.55]];
@@ -429,7 +466,7 @@ function refreshPick(){if(remote&&remote.c===pick&&!playing)pick=pick==='ru'?'sa
  $('online').textContent=remote?NM[remote.c]+' is in our world right now 🟢':''}
 $('swap').addEventListener('click',()=>{pick=pick==='ru'?'samii':'ru';refreshPick()});
 function start(c){myC=c;if(c==='samii'){ME=her;PAL=him;ME.position.set(0,0,17.8);PAL.position.set(1.1,0,18.5)}
- $('intro').hidden=true;playing=true;sendPos(true);
+ $('intro').hidden=true;playing=true;sendPos(true);scrVid.play().catch(()=>{});
  hint(remote?'You\'re both here! Find each other 🤍':'Start at the Day One frame. Walk up to any glowing frame to open it 🤍',5200);
  if(seen.size===N)setTimeout(finale,1500)}
 $('go').addEventListener('click',()=>start(pick));
@@ -461,9 +498,20 @@ $('allBtn').onclick=()=>{const gl=$('gl');gl.innerHTML=STOPS.map((s,i)=>`<button
  gl.querySelectorAll('span').forEach((sp,i)=>sp.textContent=STOPS[i].t);$('gridOv').hidden=false;modal=true};
 $('gl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('gridOv').hidden=true;openStop(+b.dataset.i)}});
 $('gx').onclick=()=>{$('gridOv').hidden=true;modal=!$('viewer').hidden};
+let soundOn=true,reelIO=null,reelBuilt=false;
+function playReel(v){document.querySelectorAll('#reels video').forEach(o=>{if(o!==v)o.pause()});v.muted=!soundOn;v.play().catch(()=>{v.muted=true;soundOn=false;v.play().catch(()=>{})});$('rcnt').textContent=(+v.dataset.i+1)+' / '+REELS.length}
+function openReels(){const box_=$('reels');
+ if(!reelBuilt){box_.innerHTML=REELS.map((r,i)=>`<section class="rl"><video data-i="${i}" src="${r}.mp4" poster="${r}.jpg" playsinline loop preload="metadata"></video></section>`).join('');reelBuilt=true;
+  box_.addEventListener('click',e=>{const v=e.target.closest('video');if(!v)return;soundOn=!soundOn;v.muted=!soundOn;if(v.paused)v.play().catch(()=>{});const h=$('rsnd');h.textContent=soundOn?'Sound on 🔊':'Sound off 🔇';h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>h.style.opacity=0,1400)});
+  reelIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!$('reelOv').hidden)playReel(e.target)},{root:box_,threshold:.6});
+  box_.querySelectorAll('video').forEach(v=>reelIO.observe(v))}
+ $('reelOv').hidden=false;modal=true;scrVid.pause();box_.scrollTop=0;soundOn=true;const h=$('rsnd');h.textContent='Swipe up for the next one · tap for sound';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,3500);
+ playReel(box_.querySelector('video'))}
+$('rx').onclick=()=>{document.querySelectorAll('#reels video').forEach(v=>v.pause());$('reelOv').hidden=true;modal=false;scrVid.play().catch(()=>{})};
+addEventListener('keydown',e=>{if(!$('reelOv').hidden&&e.key==='Escape')$('rx').click()});
 const act=$('act');
-act.onclick=()=>{if(near==='cabin')location.href='letter.html';else if(near==='y2')openNote('Coming soon','Year Two','to be continued…\n\nSame us, new memories. I can\'t wait to fill this one with you.');else if(near==='hug')doHug(true);else if(typeof near==='string'&&near.startsWith('env'))takeEnv(+near.slice(3));else if(near!==null)openStop(near)};
-const actLabel=n=>n==='cabin'?'Go inside Our Place 🤍':n==='y2'?'Open “Year Two”':n==='hug'?'Hug 🤍':typeof n==='string'?'Open love note 💌':'Open “'+STOPS[n].t+'”';
+act.onclick=()=>{if(near==='reels')openReels();else if(near==='cabin')location.href='letter.html';else if(near==='y2')openNote('Coming soon','Year Two','to be continued…\n\nSame us, new memories. I can\'t wait to fill this one with you.');else if(near==='hug')doHug(true);else if(typeof near==='string'&&near.startsWith('env'))takeEnv(+near.slice(3));else if(near!==null)openStop(near)};
+const actLabel=n=>n==='reels'?'Watch our reels 🎬':n==='cabin'?'Go inside Our Place 🤍':n==='y2'?'Open “Year Two”':n==='hug'?'Hug 🤍':typeof n==='string'?'Open love note 💌':'Open “'+STOPS[n].t+'”';
 addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&playing&&!modal&&near!==null&&document.activeElement===document.body){e.preventDefault();act.click()}});
 
 /* resize */
@@ -495,6 +543,7 @@ function tick(){const dt=Math.min(clock.getDelta(),.05);T+=dt;
  if(Math.hypot(ME.position.x-DOOR.x,ME.position.z-DOOR.z)<2.4)nn='cabin';
  if(nn===null){for(const e of envs){if(e.g.visible&&Math.hypot(ME.position.x-e.x,ME.position.z-e.z)<1.9){nn='env'+e.i;break}}}
  if(nn===null&&Math.hypot(ME.position.x-Y2.x,ME.position.z-(Y2.z+1))<2.2)nn='y2';
+ if(nn===null&&Math.hypot(ME.position.x-SCR.x,ME.position.z-(SCR.z+1.6))<2.6)nn='reels';
  idleT=mag>.05?0:idleT+dt;
  if(nn===null&&idleT>.5&&Math.hypot(ME.position.x-PAL.position.x,ME.position.z-PAL.position.z)<1.9&&!(ME.userData.hugT>0))nn='hug';
  if(nn!==near){near=nn;if(near===null||!playing)act.hidden=true;else{act.hidden=false;act.textContent=actLabel(near)}}
