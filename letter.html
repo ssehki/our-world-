@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Daniel</title>
+<meta name="claude:search" content="A personal anniversary page of affirmations for a partner. The reader picks a mood, like doubting yourself or missing me, and taps to draw a new affirmation card. Deep red and blush design with an illustrated road joining two hearts. Similar to an open-when letter set or a digital love note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#7a1028,#4a0a19);--blush:light-dark(#fbe4e8,#1c0d12);--ink:light-dark(#2a0a12,#fbe4e8);--soft:light-dark(#8a4b58,#d9a8b3);--card:light-dark(#fff,#2a1219);--gold:#f2b134}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blush);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fbe4e8;padding:40px 20px 0;text-align:center}
+.hero p.k{margin:0 0 10px;color:var(--gold);font-weight:500}
+.hero h1{font-size:clamp(42px,11vw,72px)}
+.hero p.s{max-width:30em;margin:14px auto 0;opacity:.9}
+.hero svg{display:block;width:100%;max-width:640px;margin:18px auto 0;height:auto}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;margin:-24px 0 18px;border-radius:999px;background:rgba(251,228,232,.14);color:#fbe4e8;text-decoration:none;font-weight:500}
+</style>
+<header class="hero">
+  <a class="back" href="index.html">← Back to our world</a>
+  <p class="k">One year of us · December 19</p>
+  <h1>For Daniel</h1>
+  <p class="s">A little place to come back to whenever you need it. Pick how you're feeling and I'll have something for you.</p>
+  <svg viewBox="0 0 640 220" aria-hidden="true">
+    <path d="M70 170 C 180 60, 260 210, 330 120 S 500 40, 570 130" fill="none" stroke="#f2b134" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+    <g fill="#fbe4e8">
+      <path d="M70 196 c-30-20-42-36-42-52 0-12 9-21 20-21 9 0 16 5 22 13 6-8 13-13 22-13 11 0 20 9 20 21 0 16-12 32-42 52z"/>
+      <path d="M570 156 c-30-20-42-36-42-52 0-12 9-21 20-21 9 0 16 5 22 13 6-8 13-13 22-13 11 0 20 9 20 21 0 16-12 32-42 52z"/>
+    </g>
+    <path d="M330 132 c-16-11-23-20-23-28 0-7 5-12 11-12 5 0 9 3 12 7 3-4 7-7 12-7 6 0 11 5 11 12 0 8-7 17-23 28z" fill="#f2b134"/>
+    <g fill="#fbe4e8" opacity=".6"><circle cx="150" cy="40" r="2"/><circle cx="420" cy="30" r="2.5"/><circle cx="250" cy="22" r="1.5"/><circle cx="520" cy="60" r="1.5"/><circle cx="100" cy="80" r="1.5"/></g>
+    <rect x="0" y="200" width="640" height="20" fill="var(--blush)"/>
+  </svg>
+</header>
+
+<style>
+.main{max-width:640px;margin:0 auto;padding:24px 16px 8px}
+.moods{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.moods button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--red);background:transparent;color:var(--ink);font-weight:500}
+:root[data-theme=dark] .moods button,.moods button{border-color:light-dark(#7a1028,#d9a8b3)}
+.moods button[aria-pressed=true]{background:light-dark(#7a1028,#d9a8b3);color:light-dark(#fff,#2a0a12)}
+.card{margin:22px 0 0;background:var(--card);border-radius:22px;padding:34px 24px;min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:0 10px 30px light-dark(rgba(122,16,40,.15),rgba(0,0,0,.4))}
+.card .lab{color:var(--soft);font-size:14px;margin:0 0 12px}
+.card h2{font-size:clamp(26px,6.5vw,36px);transition:opacity .25s}
+.card .n{color:var(--soft);font-size:14px;margin:16px 0 0}
+.go{display:block;margin:18px auto 0;min-height:52px;padding:12px 28px;border:0;border-radius:999px;background:var(--gold);color:#2a0a12;font-weight:700;font-size:17px}
+</style>
+<main class="main">
+  <div class="moods" id="moods" role="group" aria-label="How are you feeling"></div>
+  <section class="card" aria-live="polite">
+    <p class="lab" id="lab"></p>
+    <h2 id="txt"></h2>
+    <p class="n" id="n"></p>
+  </section>
+  <button class="go" id="go">Give me another</button>
+</main>
+
+<style>
+.voice{max-width:640px;margin:30px auto 0;padding:0 16px}
+.voice div{background:var(--red);color:#fbe4e8;border-radius:22px;padding:26px 22px;text-align:center}
+.voice h2{font-size:clamp(28px,7vw,36px);margin-bottom:8px}
+.voice p{margin:0 0 18px;opacity:.9}
+.voice audio{width:100%;max-width:460px}
+</style>
+<section class="voice" aria-labelledby="vh">
+  <div>
+    <h2 id="vh">Hear it from me</h2>
+    <p>Every affirmation, in my voice. Put your headphones in and press play whenever you need me.</p>
+    <audio controls preload="metadata" src="voice.mp3"></audio>
+  </div>
+</section>
+
+<style>
+.note{max-width:640px;margin:28px auto 0;padding:0 16px 48px}
+.note div{border-left:4px solid var(--gold);padding:4px 0 4px 18px}
+.note h2{font-size:30px;margin-bottom:10px}
+.note p{margin:0 0 12px}
+.sig{font-family:"DM Serif Display",Georgia,serif;font-style:italic;font-size:24px}
+footer{background:var(--red);color:#fbe4e8;text-align:center;padding:22px 16px;font-size:15px}
+</style>
+<section class="note">
+  <div>
+    <h2>A note from me</h2>
+    <p>A whole year. Two hours of road between us and somehow you still feel close every day.</p>
+    <p>I love watching you work on yourself, and I hope this reminds you on the hard days that you're already so much of who you're trying to become. Come back here whenever you need to hear it.</p>
+    <p class="sig">Love, Samii</p>
+  </div>
+</section>
+<footer>Happy anniversary ♡</footer>
+
+<script>
+{
+const D={
+ "Doubting yourself":[
+  "You're not behind. You're building something that takes time.",
+  "The fact that you care about growing already puts you ahead.",
+  "You've figured out harder things than this. You'll figure this out too.",
+  "Your discipline is real, even on the days it doesn't feel like it.",
+  "You don't have to be perfect to be proud of yourself.",
+  "Who you're becoming is worth the work you're putting in.",
+  "I see how hard you try, even when nobody else does.",
+  "One rough day doesn't undo everything you've built."],
+ "Missing me":[
+  "Two hours is just a drive. I'm always closer than it feels.",
+  "I'm probably thinking about you right now too.",
+  "Every goodbye just means we're counting down to the next hello.",
+  "Distance has never once made me love you less.",
+  "Close your eyes. That's me, hugging you.",
+  "You're my favorite person to come home to, wherever that is.",
+  "Call me. Seriously. I want to hear your voice."],
+ "Need a push":[
+  "Get up and do the thing. Future you is already thankful.",
+  "Small steps still count. Take one right now.",
+  "You don't need motivation. You need to start. Motivation shows up after.",
+  "Remember why you started.",
+  "You're the kind of man who keeps his word to himself.",
+  "Today is a good day to be 1% better.",
+  "Lock in. I'm cheering for you the whole way."],
+ "Just because":[
+  "You make my life softer and better.",
+  "I'm so glad it's you.",
+  "You're handsome. That's it, that's the affirmation.",
+  "Thank you for loving me the way you do.",
+  "Year one with you was my favorite year.",
+  "You're my peace.",
+  "I'd choose you again. Every time."]
+};
+const K=Object.keys(D),moods=document.getElementById('moods'),lab=document.getElementById('lab'),txt=document.getElementById('txt'),n=document.getElementById('n');
+let cur=K[0],last=-1;
+moods.innerHTML=K.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
+function draw(){
+  const a=D[cur];let i;do{i=Math.floor(Math.random()*a.length)}while(a.length>1&&i===last);last=i;
+  lab.textContent='When you\u2019re '+cur.charAt(0).toLowerCase()+cur.slice(1).replace('Just because','just because');
+  if(cur==='Just because')lab.textContent='Just because';
+  if(cur==='Missing me')lab.textContent='When you miss me';
+  if(cur==='Need a push')lab.textContent='When you need a push';
+  if(cur==='Doubting yourself')lab.textContent='When you\u2019re doubting yourself';
+  txt.style.opacity=0;setTimeout(()=>{txt.textContent=a[i];txt.style.opacity=1},150);
+  n.textContent=(i+1)+' of '+a.length;
+}
+function pick(k){cur=k;last=-1;for(const b of moods.children)b.setAttribute('aria-pressed',b.dataset.k===k);draw()}
+moods.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)});
+document.getElementById('go').addEventListener('click',draw);
+pick(K[0]);
+}
+</script>
+</body>
+</html>
