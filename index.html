@@ -170,7 +170,8 @@ const STOPS=[
  {t:'Snack runs',s:'',m:['q16','q17']},
  {t:'Hoosier nights',s:'',m:['q05','q04','q06','q07','p06']},
  {t:'Pumpkin patch',s:'',m:['q01','q00']},
- {t:'Throwback',s:'Nov 27, 2025',m:[{v:'photos/clip.mp4',p:'photos/clip.jpg'}]}
+ {t:'Throwback',s:'Nov 27, 2025',m:[{v:'photos/clip.mp4',p:'photos/clip.jpg'}]},
+ {t:'One year',s:'Dec 19, 2026',m:['a00','a01','a02','a03','a04','a05','a06','a07','a08','a09']}
 ];
 /* captions: add c:'your line' to any stop above. Love notes: edit below. */
 const NOTES=[
@@ -310,6 +311,7 @@ const spin=[];
 function cyl(rt,rb,h,c,x,y,z,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),m||mat(c));o.position.set(x,y,z);o.castShadow=true;return o}
 function ball(r,c,x,y,z,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m||mat(c));o.position.set(x,y,z);o.castShadow=true;return o}
 const PROPS={
+ 'One year':g=>{g.add(cyl(.32,.26,.55,0xf3ead8,0,.28,0,mat(0xf3ead8,{roughness:.3})));[[0,1.05,0],[.22,.95,.1],[-.2,.98,-.05],[.08,.9,-.2],[-.1,.88,.2],[.2,.85,-.15]].forEach(([x,y,z],i)=>{g.add(cyl(.02,.02,y-.4,0x3f6b2a,x*.6,(y+.4)/2,z*.6));g.add(ball(.14,0,x,y,z,mat(i%3==2?0xf4eef6:0x8e0f2a,{roughness:.5})))});g.add(box(.42,.24,.02,0xe9c53a,.55,.15,.35,mat(0xe9c53a,{metalness:.8,roughness:.25})))},
  'Pumpkin patch':g=>{[[0,0,.55,0xd9661f],[.8,.3,.42,0xe0782a],[-.6,.5,.36,0xf0c43a]].forEach(([x,z,r,c])=>{const p=ball(r,c,x,r*.8,z);p.scale.y=.78;g.add(p);g.add(cyl(.05,.06,.22,0x3f6b2a,x,r*1.45,z))});g.add(box(1,.5,.6,0xd8b56a,-.2,.25,-.8))},
  'Skate night':g=>{g.add(cyl(.05,.05,2.6,0x2a1d24,0,1.3,0));const d=ball(.42,0,0,2.75,0,new THREE.MeshStandardMaterial({color:0xe8e8f0,metalness:1,roughness:.15}));g.add(d);spin.push(d);[0xff4d8d,0x4dd0ff,0x7dff7a].forEach((c,i)=>g.add(ball(.09,0,Math.cos(i*2.1)*.7,2.2,Math.sin(i*2.1)*.7,glow(c))))},
  'Bowling night':g=>{[[0,0],[.35,.3],[-.35,.3]].forEach(([x,z])=>{g.add(cyl(.11,.15,.62,0xf6f3ee,x,.31,z));g.add(ball(.11,0xf6f3ee,x,.72,z));g.add(cyl(.115,.13,.07,0xc0242c,x,.5,z))});g.add(ball(.3,0x1c1c2e,.2,.3,-.6,mat(0x1c1c2e,{roughness:.2,metalness:.3})))},
