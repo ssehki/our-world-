@@ -25,16 +25,60 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
 .pill{pointer-events:auto;min-height:44px;padding:10px 16px;border-radius:999px;background:rgba(40,10,24,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:500;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(251,228,232,.18)}
 .pill b{color:var(--gold)}
+.hud .card{pointer-events:auto;width:100%;max-width:460px;margin:0 auto;padding:10px 12px 11px 16px;border-radius:24px;background:linear-gradient(135deg,rgba(74,10,25,.62),rgba(40,10,24,.5));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(251,228,232,.28);box-shadow:0 10px 30px rgba(20,4,12,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.hud .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hud .ttl{display:flex;flex-direction:column;line-height:1.1}
+.hud .sr{font-family:Comfortaa,system-ui,sans-serif;font-weight:700;font-size:19px;letter-spacing:.08em;color:var(--blush)}
+.hud .sr i{font-style:normal;color:var(--gold);font-size:15px;vertical-align:1px}
+.hud .dn{font-family:Comfortaa,system-ui,sans-serif;font-size:10.5px;letter-spacing:.22em;text-transform:lowercase;color:rgba(251,228,232,.66);margin-top:3px}
+.hud .ibtns{display:flex;gap:8px}
+.hud .ib{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(251,228,232,.14);border:1px solid rgba(251,228,232,.3);color:var(--blush);padding:0}
+.hud .ib svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hud .ib .off{position:absolute;width:24px;height:2px;background:var(--blush);transform:rotate(-45deg);border-radius:2px}
+.hud .ib.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}.hud .ib.on .off{display:none}
+.hud .row2{display:flex;gap:14px;margin-top:9px}
+.hud .prog{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
+.hud .prog .lb{font-size:11px;letter-spacing:.06em;color:rgba(251,228,232,.78);white-space:nowrap}
+.hud .prog .bar{flex:1;height:6px;border-radius:6px;background:rgba(251,228,232,.18);overflow:hidden;min-width:24px}
+.hud .prog .bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ff8fab,var(--gold));transition:width .6s}
+#musSheet{position:fixed;z-index:7;top:calc(max(12px,env(safe-area-inset-top)) + 64px);right:max(12px,calc(50% - 230px));width:min(300px,calc(100% - 24px));padding:12px;border-radius:22px;background:rgba(40,10,24,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(251,228,232,.25);box-shadow:0 14px 40px rgba(0,0,0,.4);opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:opacity .2s,transform .2s}
+#musSheet.open{opacity:1;transform:none;pointer-events:auto}
+#musSheet .mh{margin:2px 4px 8px;font-family:Comfortaa,system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(251,228,232,.7)}
+#musSheet .mopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:16px;background:rgba(251,228,232,.08);border:1px solid transparent;color:var(--blush);min-height:52px}
+#musSheet .mopt>span:first-child{font-size:20px}
+#musSheet .mopt b{display:block;font-weight:700;font-size:15px}#musSheet .mopt small{display:block;font-size:12px;color:rgba(251,228,232,.65);margin-top:2px}
+#musSheet .mopt.sel{border-color:var(--gold);background:rgba(242,177,52,.14)}
+#spotWrap iframe{display:block;width:100%;height:152px;border:0;border-radius:12px;margin:4px 0 6px}
+#musSheet .mlink{background:none;color:rgba(251,228,232,.7);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;min-height:40px}
+.hud .prog b{font-size:12px;color:var(--gold);font-weight:700}
 #act{position:fixed;left:50%;bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px));transform:translateX(-50%);z-index:6;min-height:54px;padding:14px 26px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:700;font-size:17px;box-shadow:0 8px 30px rgba(242,177,52,.45);white-space:nowrap;max-width:calc(100% - 200px);overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){#act{left:auto;right:16px;transform:none;max-width:calc(100% - 170px)}}
 #joy{position:fixed;left:22px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));width:132px;height:132px;border-radius:50%;background:rgba(251,228,232,.12);border:2px solid rgba(251,228,232,.35);z-index:5;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(251,228,232,.85);box-shadow:0 4px 16px rgba(0,0,0,.35)}
-#hint{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:5;max-width:min(92%,440px);text-align:center;padding:10px 16px;border-radius:16px;background:rgba(40,10,24,.78);font-size:15px;transition:opacity .6s}
+#hint{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 108px);transform:translateX(-50%);z-index:5;max-width:min(92%,440px);text-align:center;padding:10px 16px;border-radius:16px;background:rgba(40,10,24,.78);font-size:15px;transition:opacity .6s}
 </style>
 <canvas id="c" aria-label="A snowy island at dusk where Daniel and Samii walk between glowing photo frames"></canvas>
 <div class="hud">
-  <span style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill" aria-live="polite">Memories <b id="cnt">0/0</b></span><span class="pill">💌 <b id="ncnt">0/0</b></span></span>
-  <button class="pill" id="allBtn" type="button" style="white-space:nowrap">See all</button><button class="pill" id="mus" type="button" aria-label="Turn music on" style="position:absolute;right:12px;top:58px;padding:6px 10px">🔈</button>
+  <div class="card">
+   <div class="row1">
+    <div class="ttl"><span class="sr">S <i>♥</i> R</span><span class="dn" id="hday"></span></div>
+    <div class="ibtns">
+     <button class="ib" id="mus" type="button" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="off" id="musOff"></span></button>
+     <button class="ib" id="allBtn" type="button" aria-label="See all memories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
+    </div>
+   </div>
+   <div class="row2" aria-live="polite">
+    <div class="prog"><span class="lb">memories</span><span class="bar"><i id="mbar"></i></span><b id="cnt">0/0</b></div>
+    <div class="prog"><span class="lb">love notes</span><span class="bar"><i id="nbar"></i></span><b id="ncnt">0/0</b></div>
+   </div>
+  </div>
+</div>
+<div id="musSheet" aria-hidden="true">
+ <p class="mh">Music</p>
+ <button type="button" id="mBox" class="mopt"><span>✨</span><span><b>Music box</b><small>a soft little tune for walking around</small></span></button>
+ <button type="button" id="mSpot" class="mopt"><span>💚</span><span><b>r + s ♥</b><small>our playlist on Spotify</small></span></button>
+ <div id="spotWrap"></div>
+ <button type="button" id="mOff" class="mlink">Turn music off</button>
 </div>
 <div id="hint" hidden></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
@@ -409,7 +453,7 @@ function makeChar(o){
  g.add(box(o.tw,.98,o.td,o.top,0,1.48,0));
  if(o.lining)g.add(box(.76,.2,.16,o.lining,0,1.94,-.18));
  if(o.tee)g.add(box(.34,.5,.04,o.tee,0,1.7,o.td/2+.01));
- for(const sd of[-1,1]){const A=new THREE.Group();A.position.set(sd*(o.tw/2+.15),1.9,0);A.add(box(.28,.84,.32,o.top,0,-.42,0));A.add(box(.24,.2,.26,o.skin,0,-.93,0));g.add(A);arms.push(A)}
+ for(const sd of[-1,1]){const A=new THREE.Group();A.position.set(sd*(o.tw/2+.15),1.9,0);A.rotation.order='YXZ';A.add(box(.28,.84,.32,o.top,0,-.42,0));A.add(box(.24,.2,.26,o.skin,0,-.93,0));g.add(A);arms.push(A)}
  g.add(box(.3,.14,.3,o.skin,0,2.02,0));
  g.add(box(.66,.66,.66,o.skin,0,2.4,0));
  for(const sx of[-.15,.15]){g.add(box(.1,.11,.02,0x140b08,sx,2.44,.335));g.add(box(.03,.03,.01,0xffffff,sx+.025,2.465,.347))}
@@ -426,8 +470,8 @@ const her=makeChar({name:'Samii',s:.9,skin:0x4a2c1f,top:0xb5794a,tee:0xf2efe9,pa
 him.position.set(0,0,17.8);her.position.set(1.1,0,18.5);him.userData.yaw=her.userData.yaw=Math.PI;
 function animChar(c,spd,dt){const u=c.userData,k=Math.min(spd/4,1);u.ph+=dt*(3+spd*1.9);const a=Math.sin(u.ph)*.75*k;
  u.legs[0].rotation.x=a;u.legs[1].rotation.x=-a;u.arms[0].rotation.x=-a*.8;u.arms[1].rotation.x=a*.8;
- if(u.hugT>0){u.hugT-=dt;u.arms[0].rotation.x=u.arms[1].rotation.x=-1.35;u.arms[0].rotation.z=-.35;u.arms[1].rotation.z=.35}else{u.arms[0].rotation.z=u.arms[1].rotation.z=0}
- c.position.y=Math.abs(Math.sin(u.ph))*.07*k;c.rotation.y=u.yaw}
+ if(u.hugT>0){u.hugT-=dt;const e=Math.min(1,(u.hugD-u.hugT)*4,u.hugT*4);u.arms[0].rotation.x=u.arms[1].rotation.x=-1.25*e+u.arms[0].rotation.x*(1-e);u.arms[0].rotation.y=1.05*e;u.arms[1].rotation.y=-1.05*e;u.legs[0].rotation.x=u.legs[1].rotation.x=0;u.lean=.12*e}else{u.arms[0].rotation.y=u.arms[1].rotation.y=0;u.lean=0}
+ c.position.y=Math.abs(Math.sin(u.ph))*.07*k;c.rotation.set(u.lean||0,u.yaw,0,'YXZ')}
 const turn=(cur,tgt,f)=>{let d=((tgt-cur+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return cur+d*f};
 
 /* snow */
@@ -446,8 +490,8 @@ const jend=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;K.style.transf
 
 /* ui */
 let playing=false,modal=false,near=null;
-const cnt=()=>{$('cnt').textContent=seen.size+'/'+N;$('ncnt').textContent=got.size+'/'+NOTES.length};cnt();
-{const st=new Date(2025,11,19),now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());const dd=Math.round((t-st)/864e5);$('days').textContent='together for '+dd+' days';}
+const cnt=()=>{$('cnt').textContent=seen.size+'/'+N;$('ncnt').textContent=got.size+'/'+NOTES.length;$('mbar').style.width=(seen.size/N*100)+'%';$('nbar').style.width=(got.size/NOTES.length*100)+'%'};cnt();
+{const st=new Date(2025,11,19),now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());const dd=Math.round((t-st)/864e5);$('days').textContent='together for '+dd+' days';$('hday').textContent='our world · day '+dd;}
 function openNote(kind,title,body){$('nk').textContent=kind;$('nt').textContent=title;$('nb').textContent=body;$('noteOv').hidden=false;modal=true}
 const closeN=()=>{$('noteOv').hidden=true;modal=!$('viewer').hidden||!$('gridOv').hidden};$('nx').onclick=closeN;
 $('noteOv').addEventListener('click',e=>{if(e.target.id==='noteOv')closeN()});
@@ -456,8 +500,8 @@ function takeEnv(i){const fresh=!got.has(i);got.add(i);saveGot();cnt();envs[i].g
  const all=got.size===NOTES.length;openNote('Love note '+(i+1)+' of '+NOTES.length,'For you, Ru',NOTES[i]+(all&&fresh?'\n\n'+FINAL_NOTE:''));
  if(all&&fresh){finale()}else if(fresh&&got.size===1)setTimeout(()=>hint('There are '+NOTES.length+' love notes hidden around the island 💌',4500),600)}
 let idleT=0;
-function doHug(send){const a=ME,b=PAL;a.userData.hugT=b.userData.hugT=1.9;
- a.userData.yaw=Math.atan2(b.position.x-a.position.x,b.position.z-a.position.z);b.userData.yaw=Math.atan2(a.position.x-b.position.x,a.position.z-b.position.z);
+function doHug(send){const a=ME,b=PAL;a.userData.hugT=b.userData.hugT=a.userData.hugD=b.userData.hugD=2.8;{const mx=(a.position.x+b.position.x)/2,mz=(a.position.z+b.position.z)/2,_cr=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0).setY(0).normalize(),_sg=((b.position.x-a.position.x)*_cr.x+(b.position.z-a.position.z)*_cr.z)<0?-1:1,dx=_cr.x*_sg,dz=_cr.z*_sg,dl=1;a.userData.hugTo={x:mx-dx/dl*.36,z:mz-dz/dl*.36};b.userData.hugTo={x:mx+dx/dl*.36,z:mz+dz/dl*.36}}
+ a.userData.yaw=Math.atan2(a.userData.hugTo.x>b.userData.hugTo.x?-1:1,0)*0+Math.atan2(b.userData.hugTo.x-a.userData.hugTo.x,b.userData.hugTo.z-a.userData.hugTo.z);b.userData.yaw=a.userData.yaw+Math.PI;
  popHearts((a.position.x+b.position.x)/2,(a.position.z+b.position.z)/2);if(send&&room)room.presence({hug:Date.now()}).catch(()=>{})}
 let lastHug=0;
 let hintT;const hint=(t,ms=4200)=>{const h=$('hint');h.textContent=t;h.hidden=false;h.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(()=>{h.style.opacity=0;setTimeout(()=>h.hidden=true,600)},ms)};
@@ -473,7 +517,14 @@ function start(c){myC=c;if(c==='samii'){ME=her;PAL=him;ME.position.set(0,0,17.8)
  hint(remote?'You\'re both here! Find each other 🤍':'Start at the Day One frame. Walk up to any glowing frame to open it 🤍',5200);
  if(seen.size===N)setTimeout(finale,1500)}
 $('go').addEventListener('click',()=>{start(pick);setMusic(true)});
-$('mus').onclick=()=>{musicWas=false;setMusic(!musicOn)};
+let mode='box';const sheet=$('musSheet');
+const selUI=()=>{$('mBox').classList.toggle('sel',mode==='box'&&musicOn);$('mSpot').classList.toggle('sel',mode==='spot');$('mus').classList.toggle('on',musicOn||mode==='spot')};
+const openSheet=o=>{sheet.classList.toggle('open',o);sheet.setAttribute('aria-hidden',!o)};
+$('mus').onclick=e=>{e.stopPropagation();openSheet(!sheet.classList.contains('open'))};
+addEventListener('pointerdown',e=>{if(sheet.classList.contains('open')&&!sheet.contains(e.target)&&e.target.closest('#mus')===null)openSheet(false)});
+$('mBox').onclick=()=>{musicWas=false;$('spotWrap').textContent='';mode='box';setMusic(true);selUI();openSheet(false)};
+$('mSpot').onclick=()=>{musicWas=false;setMusic(false);mode='spot';if(!$('spotWrap').firstChild){const f=document.createElement('iframe');f.src='https://open.spotify.com/embed/playlist/1LvGOefsoN30IzCILxjp1Q?utm_source=generator&theme=0';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.loading='lazy';f.title='Our playlist on Spotify';$('spotWrap').append(f)}selUI()};
+$('mOff').onclick=()=>{musicWas=false;setMusic(false);mode='box';$('spotWrap').textContent='';selUI();openSheet(false)};
 let lastSend=0,lastKey='';
 function sendPos(force){if(!room||!playing)return;const p=ME.position,k=p.x.toFixed(2)+','+p.z.toFixed(2)+','+ME.userData.yaw.toFixed(2);const now=performance.now();
  if(!force&&(k===lastKey||now-lastSend<90))return;lastKey=k;lastSend=now;room.presence({c:myC,x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+ME.userData.yaw.toFixed(2)}).catch(()=>{})}
@@ -555,7 +606,7 @@ function pluck(f,t,v,d){const o=actx.createOscillator(),o2=actx.createOscillator
 function schedule(){const beat=.42,now=actx.currentTime;while(nextT<now+.6){const ch=PROG[Math.floor(mStep/8)%4],n=ch[mStep%4],m=MEL[mStep%32];
  pluck(NOTE(n-12),nextT,.05,1.6);if(m)pluck(NOTE(m),nextT,.09,1.9);nextT+=beat;mStep++}}
 let nextT=0;
-function setMusic(on){musicOn=on;$('mus').textContent=on?'🔊':'🔈';$('mus').setAttribute('aria-label',on?'Turn music off':'Turn music on');
+function setMusic(on){musicOn=on;$('mus').classList.toggle('on',on||mode==='spot');$('mBox').classList.toggle('sel',on);
  if(SONG){if(!songEl){songEl=new Audio(SONG);songEl.loop=true;songEl.volume=.5}on?songEl.play().catch(()=>{}):songEl.pause();return}
  if(on){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();mGain=actx.createGain();mGain.gain.value=.55;mGain.connect(actx.destination)}
   actx.resume();nextT=actx.currentTime+.1;clearInterval(mTimer);mTimer=setInterval(schedule,150)}
@@ -564,17 +615,17 @@ let musicWas=false;const duck=d=>{if(d){if(musicOn){musicWas=true;setMusic(false
 function tick(){const dt=Math.min(clock.getDelta(),.05);T+=dt;tickDay(dt);
  let ix=0,iz=0;
  if(playing&&!modal){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m}}
- if(ME.userData.hugT>0){ix=iz=0}
+ if(ME.userData.hugT>0){ix=iz=0;for(const c of[ME,PAL]){const h=c.userData.hugTo;if(h){const kk=Math.min(1,dt*7);c.position.x+=(h.x-c.position.x)*kk;c.position.z+=(h.z-c.position.z)*kk}}}
  const mag=Math.hypot(ix,iz),spd=mag*5.4;
  if(mag>.05){ME.position.x+=ix*spd*dt;ME.position.z+=iz*spd*dt;ME.userData.yaw=turn(ME.userData.yaw,Math.atan2(ix,iz),Math.min(1,dt*12))}
- collide(ME.position,.45);animChar(ME,mag>.05?spd:0,dt);sendPos(false);
+ if(!(ME.userData.hugT>0))collide(ME.position,.45);animChar(ME,mag>.05?spd:0,dt);sendPos(false);
  const y=ME.userData.yaw,fx=Math.sin(y),fz=Math.cos(y);
  if(remote)v3.set(remote.x,0,remote.z);else v3.set(ME.position.x-fx*.8+fz*1.0,0,ME.position.z-fz*.8-fx*1.0);
  const dx=v3.x-PAL.position.x,dz=v3.z-PAL.position.z,d=Math.hypot(dx,dz);let hs=0;
- if(remote&&d>12){PAL.position.set(remote.x,0,remote.z)}
+ if(PAL.userData.hugT>0){}else if(remote&&d>12){PAL.position.set(remote.x,0,remote.z)}
  else if(d>.12){const st=Math.min(d,(remote?(2+d*8):(1.6+d*3.2))*dt);PAL.position.x+=dx/d*st;PAL.position.z+=dz/d*st;hs=st/dt;if(d>.35&&!remote)PAL.userData.yaw=turn(PAL.userData.yaw,Math.atan2(dx,dz),Math.min(1,dt*10))}
  if(PAL.userData.hugT>0){}else if(remote)PAL.userData.yaw=turn(PAL.userData.yaw,remote.y,Math.min(1,dt*10));else if(d<=.12)PAL.userData.yaw=turn(PAL.userData.yaw,y,Math.min(1,dt*4));
- if(!remote)collide(PAL.position,.4);animChar(PAL,hs>.3?hs:0,dt);
+ if(!remote&&!(PAL.userData.hugT>0))collide(PAL.position,.4);animChar(PAL,hs>.3?hs:0,dt);
  /* proximity */
  let nn=null,best=2.8;
  for(const o of stopObjs){const a=Math.hypot(ME.position.x-o.pp.x,ME.position.z-o.pp.z),b=Math.hypot(ME.position.x-o.fp.x,ME.position.z-(o.fp.z+1));const m=Math.min(a,b);if(m<best){best=m;nn=o.i}
@@ -588,7 +639,7 @@ function tick(){const dt=Math.min(clock.getDelta(),.05);T+=dt;tickDay(dt);
  if(nn!==near){near=nn;if(near===null||!playing)act.hidden=true;else{act.hidden=false;act.textContent=actLabel(near)}}
  if(playing&&near!==null&&act.hidden&&!modal){act.hidden=false;act.textContent=actLabel(near)}
  /* camera */
- camPos.copy(ME.position).add(camOff);camera.position.lerp(camPos,Math.min(1,dt*4));
+ camPos.copy(ME.position).addScaledVector(camOff,ME.userData.hugT>0?.62:1);camera.position.lerp(camPos,Math.min(1,dt*4));
  look.lerp(v3.copy(ME.position).setY(show>0?6.5:1.4).add(lookAhead),Math.min(1,dt*(show>0?1.5:5)));camera.lookAt(look);
  sky.position.copy(camera.position);
  sun.position.set(ME.position.x-22,26,ME.position.z+18);sun.target.position.set(ME.position.x,0,ME.position.z);
