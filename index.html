@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <canvas id="c" aria-label="A snowy island at dusk where Daniel and Samii walk between glowing photo frames"></canvas>
 <div class="hud">
   <span style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill" aria-live="polite">Memories <b id="cnt">0/0</b></span><span class="pill">💌 <b id="ncnt">0/0</b></span></span>
-  <button class="pill" id="allBtn" type="button" style="white-space:nowrap">See all</button>
+  <button class="pill" id="allBtn" type="button" style="white-space:nowrap">See all</button><button class="pill" id="mus" type="button" aria-label="Turn music on" style="position:absolute;right:12px;top:58px;padding:6px 10px">🔈</button>
 </div>
 <div id="hint" hidden></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
@@ -221,14 +221,15 @@ const flake=canvasTex(32,32,(x)=>{const g=x.createRadialGradient(16,16,0,16,16,1
 /* sky */
 const sky=new THREE.Mesh(new THREE.SphereGeometry(400,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying vec3 v;void main(){float h=v.y;vec3 top=vec3(.05,.06,.2),mid=vec3(.3,.17,.38),hor=vec3(.95,.58,.46);vec3 c=mix(mid,top,smoothstep(.05,.6,h));c=mix(hor,c,smoothstep(-.04,.2,h));gl_FragColor=vec4(c,1.);}'}));
+ uniforms:{uT:{value:new THREE.Color(.05,.06,.2)},uM:{value:new THREE.Color(.3,.17,.38)},uH:{value:new THREE.Color(.95,.58,.46)}},
+ fragmentShader:'uniform vec3 uT,uM,uH;varying vec3 v;void main(){float h=v.y;vec3 top=uT,mid=uM,hor=uH;vec3 c=mix(mid,top,smoothstep(.05,.6,h));c=mix(hor,c,smoothstep(-.04,.2,h));gl_FragColor=vec4(c,1.);}'}));
 scene.add(sky);
 {const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,e=.25+rnd()*1.2;p.set([Math.cos(a)*Math.cos(e)*380,Math.sin(e)*380,Math.sin(a)*Math.cos(e)*380],i*3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
- const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xfff4e0,size:1.6,sizeAttenuation:true,fog:false}));sky.add(st)}
+ const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xfff4e0,size:1.6,sizeAttenuation:true,fog:false,transparent:true}));st.name='stars';sky.add(st)}
 
 /* lights */
-scene.add(new THREE.HemisphereLight(0xc4c8ff,0x6a4250,1.15));
+const hemi=new THREE.HemisphereLight(0xc4c8ff,0x6a4250,1.15);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffc49a,1.9);sun.position.set(-22,26,18);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.bias=-.0008;
 scene.add(sun,sun.target);
@@ -471,7 +472,8 @@ function start(c){myC=c;if(c==='samii'){ME=her;PAL=him;ME.position.set(0,0,17.8)
  $('intro').hidden=true;playing=true;sendPos(true);scrVid.play().catch(()=>{});
  hint(remote?'You\'re both here! Find each other 🤍':'Start at the Day One frame. Walk up to any glowing frame to open it 🤍',5200);
  if(seen.size===N)setTimeout(finale,1500)}
-$('go').addEventListener('click',()=>start(pick));
+$('go').addEventListener('click',()=>{start(pick);setMusic(true)});
+$('mus').onclick=()=>{musicWas=false;setMusic(!musicOn)};
 let lastSend=0,lastKey='';
 function sendPos(force){if(!room||!playing)return;const p=ME.position,k=p.x.toFixed(2)+','+p.z.toFixed(2)+','+ME.userData.yaw.toFixed(2);const now=performance.now();
  if(!force&&(k===lastKey||now-lastSend<90))return;lastKey=k;lastSend=now;room.presence({c:myC,x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+ME.userData.yaw.toFixed(2)}).catch(()=>{})}
@@ -485,14 +487,14 @@ function sendPos(force){if(!room||!playing)return;const p=ME.position,k=p.x.toFi
 let cur=null,ci=0;
 function showMedia(){const s=STOPS[cur],it=s.m[ci],box_=$('vmedia');box_.textContent='';
  if(typeof it==='string'){const im=document.createElement('img');im.src=P(it);im.alt=s.t+' photo '+(ci+1);box_.append(im)}
- else{const v=document.createElement('video');v.src=it.v;v.poster=it.p;v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');box_.append(v);v.play().catch(()=>{})}
+ else{const v=document.createElement('video');v.src=it.v;v.poster=it.p;v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.onplay=()=>duck(true);v.onpause=v.onended=()=>duck(false);box_.append(v);v.play().catch(()=>{})}
  $('vt').textContent=s.t;$('vs').textContent=s.s;$('vcap').textContent=s.c||'';$('vcap').hidden=!s.c;$('vc').textContent=(ci+1)+' / '+s.m.length;const one=s.m.length<2;$('vp').hidden=$('vn').hidden=one}
 function openStop(i){cur=i;ci=0;modal=true;$('viewer').hidden=false;showMedia();
  if(!seen.has(i)){seen.add(i);saveSeen();cnt();stopObjs[i].heart.material.color.set(0xf2b134);
   if(seen.size===N){setTimeout(()=>hint('You found every memory! Happy one year 🎆 Now go inside Our Place, the cabin in the middle 🤍',7000),400);setTimeout(finale,900)}}}
 const step=d=>{const n=STOPS[cur].m.length;ci=(ci+d+n)%n;showMedia()};
 $('vp').onclick=()=>step(-1);$('vn').onclick=()=>step(1);
-const closeV=()=>{$('viewer').hidden=true;$('vmedia').textContent='';modal=!$('gridOv').hidden};$('vx').onclick=closeV;
+const closeV=()=>{$('viewer').hidden=true;$('vmedia').textContent='';duck(false);modal=!$('gridOv').hidden};$('vx').onclick=closeV;
 {let sx=null;const vm=$('vmedia');vm.addEventListener('pointerdown',e=>{sx=e.clientX});vm.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50&&STOPS[cur].m.length>1)step(e.clientX<sx?1:-1);sx=null})}
 $('viewer').addEventListener('click',e=>{if(e.target.id==='viewer')closeV()});
 addEventListener('keydown',e=>{if($('viewer').hidden)return;if(e.key==='Escape')closeV();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
@@ -502,14 +504,14 @@ $('gl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$(
 $('gx').onclick=()=>{$('gridOv').hidden=true;modal=!$('viewer').hidden};
 let soundOn=true,reelIO=null,reelBuilt=false;
 function playReel(v){document.querySelectorAll('#reels video').forEach(o=>{if(o!==v)o.pause()});v.muted=!soundOn;v.play().catch(()=>{v.muted=true;soundOn=false;v.play().catch(()=>{})});$('rcnt').textContent=(+v.dataset.i+1)+' / '+REELS.length}
-function openReels(){const box_=$('reels');
+function openReels(){duck(true);const box_=$('reels');
  if(!reelBuilt){box_.innerHTML=REELS.map((r,i)=>`<section class="rl"><video data-i="${i}" src="${r}.mp4" poster="${r}.jpg" playsinline loop preload="metadata"></video></section>`).join('');reelBuilt=true;
   box_.addEventListener('click',e=>{const v=e.target.closest('video');if(!v)return;soundOn=!soundOn;v.muted=!soundOn;if(v.paused)v.play().catch(()=>{});const h=$('rsnd');h.textContent=soundOn?'Sound on 🔊':'Sound off 🔇';h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>h.style.opacity=0,1400)});
   reelIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!$('reelOv').hidden)playReel(e.target)},{root:box_,threshold:.6});
   box_.querySelectorAll('video').forEach(v=>reelIO.observe(v))}
  $('reelOv').hidden=false;modal=true;scrVid.pause();box_.scrollTop=0;soundOn=true;const h=$('rsnd');h.textContent='Swipe up for the next one · tap for sound';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,3500);
  playReel(box_.querySelector('video'))}
-$('rx').onclick=()=>{document.querySelectorAll('#reels video').forEach(v=>v.pause());$('reelOv').hidden=true;modal=false;scrVid.play().catch(()=>{})};
+$('rx').onclick=()=>{document.querySelectorAll('#reels video').forEach(v=>v.pause());$('reelOv').hidden=true;modal=false;scrVid.play().catch(()=>{});duck(false)};
 addEventListener('keydown',e=>{if(!$('reelOv').hidden&&e.key==='Escape')$('rx').click()});
 const act=$('act');
 act.onclick=()=>{if(near==='reels')openReels();else if(near==='cabin')location.href='letter.html';else if(near==='y2')openNote('Coming soon','Year Two','to be continued…\n\nSame us, new memories. I can\'t wait to fill this one with you.');else if(near==='hug')doHug(true);else if(typeof near==='string'&&near.startsWith('env'))takeEnv(+near.slice(3));else if(near!==null)openStop(near)};
@@ -524,7 +526,42 @@ const camPos=him.position.clone().add(camOff),look=him.position.clone().setY(1.4
 
 /* loop */
 const clock=new THREE.Clock();let T=0;const v3=new THREE.Vector3();
-function tick(){const dt=Math.min(clock.getDelta(),.05);T+=dt;
+/* day & night: sunset -> night -> sunrise -> day, one loop every 4 minutes */
+const DN=[
+ {t:[.05,.06,.2],m:[.3,.17,.38],h:[.95,.58,.46],sun:1.9,sc:[1,.77,.6],hemi:1.15,fog:[.36,.24,.4],st:.55,ex:1.08},
+ {t:[.01,.015,.06],m:[.04,.05,.15],h:[.16,.12,.3],sun:.3,sc:[.62,.7,1],hemi:.42,fog:[.08,.08,.18],st:1,ex:1.15},
+ {t:[.22,.36,.62],m:[.62,.55,.72],h:[1,.74,.6],sun:1.7,sc:[1,.82,.7],hemi:1.1,fog:[.55,.48,.62],st:.12,ex:1.05},
+ {t:[.24,.48,.84],m:[.56,.72,.93],h:[.92,.9,.94],sun:2.2,sc:[1,.95,.88],hemi:1.35,fog:[.72,.78,.9],st:0,ex:1}];
+const DAYLEN=240;let dayT=0,_dc=new THREE.Color();
+const L=(a,b,k)=>a+(b-a)*k,LA=(a,b,k)=>a.map((x,i)=>L(x,b[i],k));
+const starsObj=scene.getObjectByName('stars'),shoot=[];
+function tickDay(dt){dayT=(dayT+dt/DAYLEN)%1;const f=dayT*4,i=Math.floor(f),k0=f-i,k=k0*k0*(3-2*k0),a=DN[i],b=DN[(i+1)%4];
+ sky.material.uniforms.uT.value.setRGB(...LA(a.t,b.t,k));sky.material.uniforms.uM.value.setRGB(...LA(a.m,b.m,k));sky.material.uniforms.uH.value.setRGB(...LA(a.h,b.h,k));
+ sun.intensity=L(a.sun,b.sun,k);sun.color.setRGB(...LA(a.sc,b.sc,k));hemi.intensity=L(a.hemi,b.hemi,k);
+ scene.fog.color.setRGB(...LA(a.fog,b.fog,k));starsObj.material.opacity=L(a.st,b.st,k);renderer.toneMappingExposure=L(a.ex,b.ex,k);
+ const night=starsObj.material.opacity;
+ if(night>.7&&!reduce&&Math.random()<dt*.35){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flake,color:0xfff6dd,transparent:true,depthWrite:false,fog:false,toneMapped:false}));
+  const ang=Math.random()*Math.PI*2;s.position.set(camera.position.x+Math.cos(ang)*120,70+Math.random()*30,camera.position.z-60-Math.random()*60);s.scale.set(2.2,2.2,1);scene.add(s);
+  shoot.push({s,vx:-40-Math.random()*30,vy:-18-Math.random()*10,t:0})}
+ for(let j=shoot.length-1;j>=0;j--){const o=shoot[j];o.t+=dt;o.s.position.x+=o.vx*dt;o.s.position.y+=o.vy*dt;o.s.material.opacity=Math.max(0,1-o.t/1.4);if(o.t>1.4){scene.remove(o.s);o.s.material.dispose();shoot.splice(j,1)}}}
+/* music: a soft music-box tune made in the browser. To use your own song, put it in the folder as song.mp3 and set SONG='song.mp3' */
+const SONG=null;let musicOn=false,actx=null,mGain=null,mTimer=null,songEl=null,mStep=0;
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+const PROG=[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]];
+const MEL=[76,74,72,74,76,76,76,null,74,74,74,null,76,79,79,null,76,74,72,74,76,76,76,76,74,74,76,74,72,null,null,null];
+function pluck(f,t,v,d){const o=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);const g2=actx.createGain();g2.gain.value=.18;
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(mGain);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+function schedule(){const beat=.42,now=actx.currentTime;while(nextT<now+.6){const ch=PROG[Math.floor(mStep/8)%4],n=ch[mStep%4],m=MEL[mStep%32];
+ pluck(NOTE(n-12),nextT,.05,1.6);if(m)pluck(NOTE(m),nextT,.09,1.9);nextT+=beat;mStep++}}
+let nextT=0;
+function setMusic(on){musicOn=on;$('mus').textContent=on?'🔊':'🔈';$('mus').setAttribute('aria-label',on?'Turn music off':'Turn music on');
+ if(SONG){if(!songEl){songEl=new Audio(SONG);songEl.loop=true;songEl.volume=.5}on?songEl.play().catch(()=>{}):songEl.pause();return}
+ if(on){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();mGain=actx.createGain();mGain.gain.value=.55;mGain.connect(actx.destination)}
+  actx.resume();nextT=actx.currentTime+.1;clearInterval(mTimer);mTimer=setInterval(schedule,150)}
+ else{clearInterval(mTimer);mTimer=null}}
+let musicWas=false;const duck=d=>{if(d){if(musicOn){musicWas=true;setMusic(false)}}else if(musicWas){musicWas=false;setMusic(true)}};
+function tick(){const dt=Math.min(clock.getDelta(),.05);T+=dt;tickDay(dt);
  let ix=0,iz=0;
  if(playing&&!modal){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m}}
  if(ME.userData.hugT>0){ix=iz=0}
